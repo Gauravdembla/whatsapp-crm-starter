@@ -1,0 +1,15 @@
+# WhatsApp Campaign CRM — install to /etc/caddy/apps/crm.caddy
+crm.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3400
+}
+
+api.crm.example.com {
+	encode zstd gzip
+	request_body {
+		max_size 512MB
+	}
+	reverse_proxy 127.0.0.1:3401 {
+		flush_interval -1
+	}
+}

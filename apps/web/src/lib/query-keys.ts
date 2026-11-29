@@ -1,0 +1,142 @@
+/** Central query-key factory. Every feature's hooks derive keys from here so invalidation stays consistent. */
+export const queryKeys = {
+  auth: {
+    all: ["auth"] as const,
+    me: () => ["auth", "me"] as const,
+    sessions: () => ["auth", "sessions"] as const,
+  },
+  users: {
+    all: ["users"] as const,
+    list: () => ["users", "list"] as const,
+    detail: (id: string) => ["users", "detail", id] as const,
+  },
+  jobs: {
+    all: ["jobs"] as const,
+    list: (filters: { status?: string; type?: string }) => ["jobs", "list", filters] as const,
+    detail: (id: string) => ["jobs", "detail", id] as const,
+  },
+  replies: {
+    summary: (f: unknown) => ["replies", "summary", f] as const,
+    list: (f: unknown) => ["replies", "list", f] as const,
+    ignoreRules: () => ["replies", "ignore-rules"] as const,
+  },
+  contacts: {
+    all: ["contacts"] as const,
+    freshCount: () => ["contacts", "fresh-count"] as const,
+    list: (params: Record<string, unknown>) => ["contacts", "list", params] as const,
+    query: (params: Record<string, unknown>) => ["contacts", "query", params] as const,
+    count: (params: Record<string, unknown>) => ["contacts", "count", params] as const,
+    lifecycleCounts: () => ["contacts", "lifecycle-counts"] as const,
+    detail: (id: string) => ["contacts", "detail", id] as const,
+    notes: (id: string) => ["contacts", "detail", id, "notes"] as const,
+    activities: (id: string, type?: string) => ["contacts", "detail", id, "activities", type ?? "all"] as const,
+    enrolments: (id: string) => ["contacts", "detail", id, "enrolments"] as const,
+    personalInformation: (id: string) => ["contacts", "detail", id, "personal-information"] as const,
+    campaignUsage: (id: string) => ["contacts", "detail", id, "campaign-usage"] as const,
+    payments: (id: string) => ["contacts", "detail", id, "payments"] as const,
+    messages: (id: string) => ["contacts", "detail", id, "messages"] as const,
+  },
+  customFields: {
+    all: ["custom-fields"] as const,
+    list: (includeArchived = false) => ["custom-fields", "list", includeArchived] as const,
+  },
+  tags: {
+    all: ["tags"] as const,
+    list: () => ["tags", "list"] as const,
+  },
+  courses: {
+    all: ["courses"] as const,
+    list: (includeInactive = false) => ["courses", "list", includeInactive] as const,
+  },
+  suppressions: {
+    all: ["suppressions"] as const,
+    list: (q: string) => ["suppressions", "list", q] as const,
+    count: () => ["suppressions", "count"] as const,
+    check: (params: { phone?: string; email?: string }) => ["suppressions", "check", params] as const,
+  },
+  imports: {
+    all: ["imports"] as const,
+    list: () => ["imports", "list"] as const,
+    detail: (id: string) => ["imports", "detail", id] as const,
+    staged: (id: string, outcome?: string) => ["imports", "staged", id, outcome ?? "all"] as const,
+  },
+  dataImport: {
+    all: ["data-import"] as const,
+    sources: (q: string) => ["data-import", "sources", q] as const,
+    source: (id: string) => ["data-import", "source", id] as const,
+    tabs: (id: string) => ["data-import", "tabs", id] as const,
+    history: (id: string, tab?: string) => ["data-import", "history", id, tab ?? "all"] as const,
+    import: (id: string) => ["data-import", "import", id] as const,
+    queue: (active?: boolean) => ["data-import", "queue", active ?? "all"] as const,
+    queueState: () => ["data-import", "queue-state"] as const,
+  },
+  exports: {
+    all: ["exports"] as const,
+    list: () => ["exports", "list"] as const,
+    detail: (id: string) => ["exports", "detail", id] as const,
+  },
+  webinars: {
+    all: ["webinars"] as const,
+    list: (filters: { role?: string; programCode?: string }) => ["webinars", "list", filters] as const,
+    detail: (id: string) => ["webinars", "detail", id] as const,
+    tagRules: () => ["webinars", "tag-rules"] as const,
+    preview: (input: unknown) => ["webinars", "tag-preview", input] as const,
+  },
+  webhooks: {
+    all: ["webhooks"] as const,
+    list: () => ["webhooks", "list"] as const,
+    deliveries: (id: string) => ["webhooks", "deliveries", id] as const,
+  },
+  events: {
+    all: ["events"] as const,
+    catalogue: () => ["events", "catalogue"] as const,
+    list: (filters: { type?: string }) => ["events", "list", filters] as const,
+  },
+  apiKeys: {
+    all: ["api-keys"] as const,
+    list: () => ["api-keys", "list"] as const,
+  },
+  settings: {
+    all: ["settings"] as const,
+    googleSheets: () => ["settings", "google-sheets"] as const,
+  },
+  audit: {
+    all: ["audit"] as const,
+    list: (filters: Record<string, string | undefined>) => ["audit", "list", filters] as const,
+  },
+  connections: {
+    all: ["connections"] as const,
+    list: (filters: { provider?: string } = {}) => ["connections", "list", filters] as const,
+    usage: (since?: string) => ["connections", "usage", since ?? "default"] as const,
+    detail: (id: string) => ["connections", "detail", id] as const,
+    templates: (id: string, filters: { status?: string; q?: string }) => ["connections", "templates", id, filters] as const,
+  },
+  templates: {
+    all: ["templates"] as const,
+    detail: (id: string) => ["templates", "detail", id] as const,
+  },
+  metaApps: {
+    all: ["meta-apps"] as const,
+    list: () => ["meta-apps", "list"] as const,
+  },
+  campaigns: {
+    all: ["campaigns"] as const,
+    list: (filters: { status?: string; connectionId?: string; q?: string }) => ["campaigns", "list", filters] as const,
+    detail: (id: string) => ["campaigns", "detail", id] as const,
+    recipients: (id: string, filters: { status?: string; error_code?: number; q?: string }) => ["campaigns", "recipients", id, filters] as const,
+    errors: (id: string) => ["campaigns", "errors", id] as const,
+    preview: (id: string, sample: unknown) => ["campaigns", "preview", id, sample] as const,
+  },
+  audience: {
+    all: ['audience'] as const,
+    preview: (audience: unknown) => ['audience', 'preview', audience] as const,
+    leadSources: (q: string, limit: number) => ['audience', 'lead-sources', q, limit] as const,
+  },
+  batches: {
+    all: ["batches"] as const,
+    runs: () => ["batches", "runs"] as const,
+    run: (id: string) => ["batches", "run", id] as const,
+    list: (filters: { status?: string; q?: string; runId?: string }) => ["batches", "list", filters] as const,
+    freshCount: () => ["batches", "fresh-count"] as const,
+  },
+} as const;

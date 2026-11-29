@@ -1,0 +1,117 @@
+# WhatsApp Campaign CRM — production stack for a single VPS (4 vCPU / 8 GB recommended)
+# Usage: cd infra && cp .env.example .env && docker compose up -d
+name: aoe-crm
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aoe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-aoe_crm}
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aoe} -d ${POSTGRES_DB:-aoe_crm}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    shm_size: 1g
+
+  api:
+    build: { context: .., dockerfile: infra/api.Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: postgres://${POSTGRES_USER:-aoe}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-aoe_crm}
+      DATA_DIR: /data
+    command: ["sh", "-c", "apps/api/node_modules/.bin/tsx packages/db/src/cli.ts && apps/api/node_modules/.bin/tsx apps/api/src/server.ts"]
+    volumes:
+      - appdata:/data
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    logging: { driver: json-file, options: { max-size: "50m", max-file: "5" } }
+
+  worker:
+    build: { context: .., dockerfile: infra/api.Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://${POSTGRES_USER:-aoe}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-aoe_crm}
+      DATA_DIR: /data
+      WORKER_QUEUES: ${WORKER_QUEUES:-all}
+    command: ["apps/api/node_modules/.bin/tsx", "apps/api/src/worker.ts"]
+    volumes:
+      - appdata:/data
+    depends_on:
+      api: { condition: service_healthy }
+    logging: { driver: json-file, options: { max-size: "50m", max-file: "5" } }
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
+      args:
+        NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-WhatsApp Campaign CRM}
+        API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:3001}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      API_INTERNAL_URL: http://api:3001
+    depends_on:
+      api: { condition: service_healthy }
+    logging: { driver: json-file, options: { max-size: "20m", max-file: "3" } }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      WEB_DOMAIN: ${WEB_DOMAIN:?set WEB_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, api]
+
+  pgbackup:
+    image: prodrigestivill/postgres-backup-local:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-aoe_crm}
+      POSTGRES_USER: ${POSTGRES_USER:-aoe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SCHEDULE: ${BACKUP_SCHEDULE:-0 21 * * *}   # 02:30 IST
+      # the owner (25 Oct 2026): 7 daily, 4 weekly, 3 monthly (each dump was 3.7 GB). Set here, not from .env, which said 14.
+      BACKUP_KEEP_DAYS: 7
+      BACKUP_KEEP_WEEKS: 4
+      BACKUP_KEEP_MONTHS: 3
+      # Raw webhooks are not needed for a restore (the message records are kept); their rows are left out, the table is not.
+      POSTGRES_EXTRA_OPTS: -Z1 --exclude-table-data=public.webhook_inbox
+      HEALTHCHECK_PORT: 8080
+    volumes:
+      - backups:/backups
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  appdata:
+  backups:
+  caddy_data:
+  caddy_config:

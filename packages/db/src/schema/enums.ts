@@ -1,0 +1,21 @@
+import { pgEnum } from 'drizzle-orm/pg-core';
+import * as E from '@aoe/shared';
+
+export const contactLifecycle = pgEnum('contact_lifecycle', E.CONTACT_LIFECYCLES);
+export const customFieldType = pgEnum('custom_field_type', E.CUSTOM_FIELD_TYPES);
+export const customFieldStorage = pgEnum('custom_field_storage', E.CUSTOM_FIELD_STORAGES);
+export const userRole = pgEnum('user_role', E.USER_ROLES);
+export const actorType = pgEnum('actor_type', E.ACTOR_TYPES);
+export const jobStatus = pgEnum('job_status', E.JOB_STATUSES);
+export const campaignUsageKind = pgEnum('campaign_usage_kind', E.CAMPAIGN_USAGE_KINDS);
+export const activityType = pgEnum('activity_type', E.ACTIVITY_TYPES);
+export const webhookEvent = pgEnum('webhook_event', E.WEBHOOK_EVENTS);
+export const deliveryStatus = pgEnum('delivery_status', E.DELIVERY_STATUSES);
+export const provider = pgEnum('provider', E.PROVIDERS);
+export const connectionStatus = pgEnum('connection_status', E.CONNECTION_STATUSES);
+export const campaignStatus = pgEnum('campaign_status', E.CAMPAIGN_STATUSES);
+export const campaignAudienceType = pgEnum('campaign_audience_type', E.CAMPAIGN_AUDIENCE_TYPES);
+export const recipientStatus = pgEnum('recipient_status', E.RECIPIENT_STATUSES);
+export const batchRunStatus = pgEnum('batch_run_status', E.BATCH_RUN_STATUSES);
+export const batchStatus = pgEnum('batch_status', E.BATCH_STATUSES);
+export const webinarRole = pgEnum('webinar_role', E.WEBINAR_ROLES);

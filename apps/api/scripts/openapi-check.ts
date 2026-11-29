@@ -1,0 +1,10 @@
+import { buildApp } from '../src/app.js';
+import { loadEnv } from '../src/config/env.js';
+const app = await buildApp({ env: loadEnv({ LOG_LEVEL: 'silent' }), logger: false, startBoss: false });
+await app.ready();
+const doc = JSON.stringify(app.swagger());
+const refs = [...doc.matchAll(/#\/components\/schemas\/([A-Za-z0-9_]+)/g)].map(m => m[1]);
+const comps = Object.keys((app.swagger() as any).components?.schemas ?? {});
+console.log('components:', comps.join(', ') || '(none)');
+console.log('dangling:', [...new Set(refs.filter(r => !comps.includes(r)))].join(', ') || '(none)');
+await app.close();

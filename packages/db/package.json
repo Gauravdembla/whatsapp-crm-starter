@@ -1,0 +1,32 @@
+{
+  "name": "@aoe/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./seed/custom-fields": "./src/seed/custom-fields.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "build": "echo skip",
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx src/cli.ts",
+    "seed": "tsx src/seed/index.ts",
+    "db:reset": "tsx src/seed/reset.ts"
+  },
+  "dependencies": {
+    "@aoe/shared": "workspace:*",
+    "dotenv": "^18.0.1",
+    "drizzle-orm": "^0.45.2",
+    "pg": "^8.23.0",
+    "uuid": "^14.0.2"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.10"
+  }
+}
